@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pokémon Auction</title>
+<meta name="claude:search" content="Pokémon Auction is a fan-made bidding game. Players bid for creatures from the first three generations, on one phone or against a bot, and the best team score wins.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:#18121a}
+html,body{height:100%}body{margin:0;background:#18121a;color:#f3edf5;font:16px system-ui,sans-serif}main{max-width:460px;height:100%;margin:auto;padding:15px;box-sizing:border-box;overflow:auto}
+h1{text-align:center;margin:36px 0 12px}.sub{text-align:center;color:#a898b0}
+button{font:700 16px system-ui;border:0;border-radius:11px;background:#ffa94d;color:#fff;padding:12px}button:disabled{opacity:.35}
+.big{display:block;width:100%;padding:21px;margin:15px 0}.back{background:#241c29;border:1px solid #8b7b95}
+input{width:100%;box-sizing:border-box;margin:5px 0;padding:19px 15px;font-size:16px;border-radius:11px;border:2px solid #ff8a4c;background:#241c29;color:#fff}input+input{border-color:#5aa9f5}
+.row{display:flex;gap:7px;margin:8px 0}.row>*{flex:1}.box{background:#241c29;border-radius:12px;padding:10px;margin:8px 0}
+.game{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.pl{flex:1;min-height:0;overflow:auto;padding:0 15px;display:flex;flex-direction:column;justify-content:safe center;--c:#ff8a4c;background:#372323;color:#a898b0}
+.pl.two{--c:#5aa9f5;background:#202638}.turn{transform:rotate(180deg)}
+.head{display:flex;justify-content:space-between;color:var(--c);font-weight:700}.head span{color:#fff}
+.pl button{background:var(--c);padding:13px 4px}.pl .skip{background:#a898b0}
+.mid{background:#241c29;text-align:center;padding:10px 15px;color:#a898b0}.mid h2{margin:2px;color:#fff}.price{font-size:28px;font-weight:700;color:#ffa94d}
+.bar{height:7px;background:#4a404f;border-radius:5px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#ffa94d}
+/* Pokémon colours */
+.code{text-align:center;font:800 52px monospace;letter-spacing:6px;color:#ffcb05;text-shadow:3px 4px 0 #cc0000;margin:6px 0 18px;user-select:all}
+:root,body{background:#1d2c5e;color:#fff}h1{color:#ffcb05;text-shadow:2px 3px 0 #2a75bb;font-size:34px}.sub{color:#dbe4ff}
+button{background:#ffcb05;color:#1d2c5e;box-shadow:0 3px 0 #b38f00}.back{background:#cc0000;color:#fff;border:0;box-shadow:none}
+input,input+input{background:#fff;color:#1d2c5e;border:3px solid #ffcb05}.box{background:#2a3f7e}
+.pl{--c:#ffcb05;background:#cc0000;color:#fff}.pl.two{--c:#ffcb05;background:#2a75bb}.pl button{background:#ffcb05}.pl .skip{background:#fff}
+.mid{background:#fff;color:#1d2c5e;border-block:6px solid #222}.mid h2{color:#1d2c5e}.price{color:#cc0000}.bar{background:#ddd}.bar i{background:#cc0000}
+</style></head><body><main id="app"></main><script>
+const T={N:['Normal','#9a9a7a'],R:['Fire','#e8702a'],W:['Water','#3b82d6'],G:['Grass','#4a9e3f'],E:['Electric','#d9ad00'],I:['Ice','#54b8c4'],F:['Fighting','#b03a2e'],P:['Poison','#8e44ad'],D:['Ground','#b8904a'],Y:['Flying','#8c7ae6'],S:['Psychic','#e0508a'],B:['Bug','#8a9a1a'],K:['Rock','#8d7b3a'],H:['Ghost','#5b4a8a'],A:['Dragon','#5a3fd0'],M:['Dark','#5a4a42'],T:['Steel','#7f8fa6'],Q:['Fairy','#d9779f']};
+// family: strength(1-5, 9=legendary) Name[/types][=stage], first types apply to the rest
+const D=`4 Bulbasaur/GP Ivysaur Venusaur;4 Charmander/R Charmeleon Charizard/RY;4 Squirtle/W Wartortle Blastoise;1 Caterpie/B Metapod Butterfree/BY;2 Weedle/BP Kakuna Beedrill;2 Pidgey/NY Pidgeotto Pidgeot;2 Rattata/N Raticate;2 Spearow/NY Fearow;2 Ekans/P Arbok;3 Pichu/E Pikachu Raichu;2 Sandshrew/D Sandslash;3 NidoranF/P Nidorina Nidoqueen/PD;3 NidoranM/P Nidorino Nidoking/PD;3 Cleffa/Q Clefairy Clefable;3 Vulpix/R Ninetales;2 Igglybuff/NQ Jigglypuff Wigglytuff;4 Zubat/PY Golbat Crobat;3 Oddish/GP Gloom Vileplume Bellossom/G=3;2 Paras/BG Parasect;2 Venonat/BP Venomoth;2 Diglett/D Dugtrio;2 Meowth/N Persian;3 Psyduck/W Golduck;3 Mankey/F Primeape;4 Growlithe/R Arcanine;3 Poliwag/W Poliwhirl Poliwrath/WF Politoed/W=3;4 Abra/S Kadabra Alakazam;4 Machop/F Machoke Machamp;2 Bellsprout/GP Weepinbell Victreebel;3 Tentacool/WP Tentacruel;4 Geodude/KD Graveler Golem;3 Ponyta/R Rapidash;3 Slowpoke/WS Slowbro Slowking=2;3 Magnemite/ET Magneton;2 Farfetchd/NY;2 Doduo/NY Dodrio;2 Seel/W Dewgong/WI;2 Grimer/P Muk;3 Shellder/W Cloyster/WI;4 Gastly/HP Haunter Gengar;4 Onix/KD Steelix/TD;2 Drowzee/S Hypno;2 Krabby/W Kingler;2 Voltorb/E Electrode;3 Exeggcute/GS Exeggutor;3 Cubone/D Marowak;3 Tyrogue/F Hitmonlee=2 Hitmonchan=2 Hitmontop=2;2 Lickitung/N;2 Koffing/P Weezing;4 Rhyhorn/DK Rhydon;4 Chansey/N Blissey;2 Tangela/G;3 Kangaskhan/N;4 Horsea/W Seadra Kingdra/WA;2 Goldeen/W Seaking;3 Staryu/W Starmie/WS;3 MrMime/SQ;4 Scyther/BY Scizor/BT;3 Smoochum/IS Jynx;4 Elekid/E Electabuzz;4 Magby/R Magmar;3 Pinsir/B;3 Tauros/N;5 Magikarp/W=1 Gyarados/WY;4 Lapras/WI;1 Ditto/N;4 Eevee/N Vaporeon/W=2 Jolteon/E=2 Flareon/R=2 Espeon/S=2 Umbreon/M=2;3 Porygon/N Porygon2;3 Omanyte/KW Omastar;3 Kabuto/KW Kabutops;4 Aerodactyl/KY;5 Snorlax/N;9 Articuno/IY;9 Zapdos/EY;9 Moltres/RY;5 Dratini/A Dragonair Dragonite/AY;9 Mewtwo/S;9 Mew/S;
+3 Chikorita/G Bayleef Meganium;4 Cyndaquil/R Quilava Typhlosion;4 Totodile/W Croconaw Feraligatr;2 Sentret/N Furret;2 Hoothoot/NY Noctowl;1 Ledyba/BY Ledian;2 Spinarak/BP Ariados;2 Chinchou/WE Lanturn;3 Togepi/Q Togetic/QY;3 Natu/SY Xatu;4 Mareep/E Flaaffy Ampharos;3 Azurill/NQ Marill/WQ Azumarill;2 Sudowoodo/K;2 Hoppip/GY Skiploom Jumpluff;2 Aipom/N;1 Sunkern/G Sunflora;2 Yanma/BY;2 Wooper/WD Quagsire;3 Murkrow/MY;3 Misdreavus/H;1 Unown/S;3 Wynaut/S Wobbuffet;3 Girafarig/NS;3 Pineco/B Forretress/BT;2 Dunsparce/N;3 Gligar/DY;3 Snubbull/Q Granbull;2 Qwilfish/WP;3 Shuckle/BK;5 Heracross/BF;3 Sneasel/MI;4 Teddiursa/N Ursaring;3 Slugma/R Magcargo/RK;4 Swinub/ID Piloswine;2 Corsola/WK;2 Remoraid/W Octillery;1 Delibird/IY;3 Mantine/WY;4 Skarmory/TY;4 Houndour/MR Houndoom;4 Phanpy/D Donphan;2 Stantler/N;1 Smeargle/N;4 Miltank/N;9 Raikou/E;9 Entei/R;9 Suicune/W;5 Larvitar/KD Pupitar Tyranitar/KM;9 Lugia/SY;9 HoOh/RY;9 Celebi/SG;
+4 Treecko/G Grovyle Sceptile;4 Torchic/R Combusken/RF Blaziken;4 Mudkip/W Marshtomp/WD Swampert;2 Poochyena/M Mightyena;2 Zigzagoon/N Linoone;1 Wurmple/B Silcoon=2 Beautifly/BY=3 Cascoon/B=2 Dustox/BP=3;3 Lotad/WG Lombre Ludicolo;3 Seedot/G Nuzleaf/GM Shiftry;3 Taillow/NY Swellow;3 Wingull/WY Pelipper;4 Ralts/SQ Kirlia Gardevoir;2 Surskit/BW Masquerain/BY;3 Shroomish/G Breloom/GF;4 Slakoth/N Vigoroth Slaking;3 Nincada/BD Ninjask/BY Shedinja/BH=2;3 Whismur/N Loudred Exploud;3 Makuhita/F Hariyama;2 Nosepass/K;2 Skitty/N Delcatty;2 Sableye/MH;2 Mawile/TQ;4 Aron/TK Lairon Aggron;3 Meditite/FS Medicham;3 Electrike/E Manectric;2 Plusle/E;2 Minun/E;2 Volbeat/B;2 Illumise/B;3 Roselia/GP;2 Gulpin/P Swalot;4 Carvanha/WM Sharpedo;4 Wailmer/W Wailord;3 Numel/RD Camerupt;3 Torkoal/R;3 Spoink/S Grumpig;2 Spinda/N;4 Trapinch/D Vibrava/DA Flygon;3 Cacnea/G Cacturne/GM;4 Swablu/NY Altaria/AY;3 Zangoose/N;3 Seviper/P;3 Lunatone/KS;3 Solrock/KS;2 Barboach/WD Whiscash;3 Corphish/W Crawdaunt/WM;3 Baltoy/DS Claydol;3 Lileep/KG Cradily;4 Anorith/KB Armaldo;5 Feebas/W Milotic;3 Castform/N;3 Kecleon/N;3 Shuppet/H Banette;3 Duskull/H Dusclops;3 Tropius/GY;2 Chimecho/S;4 Absol/M;3 Snorunt/I Glalie;3 Spheal/IW Sealeo Walrein;3 Clamperl/W Huntail=2 Gorebyss=2;3 Relicanth/WK;1 Luvdisc/W;5 Bagon/A Shelgon Salamence/AY;5 Beldum/TS Metang Metagross;9 Regirock/K;9 Regice/I;9 Registeel/T;9 Latias/AS;9 Latios/AS;9 Kyogre/W;9 Groudon/D;9 Rayquaza/AY;9 Jirachi/TS;9 Deoxys/S`;
+const ALL=[];D.split(';').forEach((f,i)=>{const [s,...m]=f.trim().split(' ');let ty;const fam=m.map((x,j)=>{const [a,st]=x.split('='),[n,t]=a.split('/');ty=t||ty;return{n,t:ty,f:i,st:+st||j+1,leg:s=='9'}});const max=Math.max(...fam.map(p=>p.st));fam.forEach(p=>{p.max=max;p.pw=p.leg?100:Math.max(20,40+s*10-20*(max-p.st));ALL.push(p)})});
+const app=document.getElementById('app'),$=h=>app.innerHTML=h,money=v=>v>=100?+(v/100).toFixed(2)+' Cr':v+' L';
+let mode='All',G,tick,later=[],ac;
+function beep(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}catch(e){}}
+function stop(){clearInterval(tick);later.forEach(clearTimeout);later=[]}
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function screen(h){app.className='';$(h)}
+function menu(){stop();leave();G=null;screen(`<h1>Pokémon Draft</h1><p class="sub">Choose type</p><div class="row">${['Fire','Water','Grass','All'].map(m=>`<button style="opacity:${m==mode?1:.4}" onclick="mode='${m}';menu()">${m}</button>`).join('')}</div><p class="sub">Choose game mode</p><button class="big" onclick="names(0)">👥 1 vs 1</button><button class="big" onclick="names(1)">🤖 1 vs Bot</button><button class="big" onclick="rooms()">🌐 Room (up to 4)</button>`)}
+function names(bot){history.pushState(1,'');screen(`<button class="back" onclick="menu()">← Back</button><h1>Pokémon Draft</h1><p class="sub">${bot?'Enter your name':'Enter player names'}</p><input id="a" maxlength="14" placeholder="${bot?'Your name':'Player 1 name'}">${bot?'':'<input id="b" maxlength="14" placeholder="Player 2 name">'}<button style="display:block;margin:20px auto;padding:18px 36px" onclick="go(${bot})">Continue</button>`)}
+function go(bot){const v=(i,d)=>esc(document.getElementById(i).value.trim()||d);start(bot,bot?[v('a','You'),'Bot 🤖']:[v('a','Player 1'),v('b','Player 2')])}
+function start(bot,nm){stop();const pool=ALL.filter(p=>mode=='All'||[...p.t].some(c=>T[c][0]==mode));for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+G={bot,nm,all:pool,room:!!RM,me:0,pool:pool.slice(0,nm.length>3?20:15),i:-1,P:nm.map(name=>({name,cash:1000,team:[]}))};next()}
+function next(){stop();G.i++;G.p=G.pool[G.i];if(!G.p||G.P.every(x=>x.team.length>=5||x.cash<25))return end();G.bid=0;G.lead=null;G.skip=new Set;G.sold='';if(G.bot)G.cap=botCap();reset();draw()}
+const can=(k,r)=>{const x=G.P[k];return!G.sold&&G.lead!==k&&!G.skip.has(k)&&x.team.length<5&&G.bid+r<=x.cash};
+function reset(){stop();G.t=10;tick=setInterval(()=>{if(--G.t<=0)return sell();if(G.t<4)beep(440);const e=document.getElementById('t');if(e)e.textContent=G.t+'s';const f=document.getElementById('f');if(f)f.style.width=G.t*10+'%'},1000);
+if(G.bot&&G.lead!==1&&!G.skip.has(1))later.push(setTimeout(()=>{const r=25;if(G.bid+r<=G.cap&&can(1,r))bid(1,r);else skip(1)},1500+Math.random()*2500))}
+const base=p=>p.pw+(p.st-1)*10+(p.leg?30:0);
+function combo(x,p){let v=0;const fam=x.team.filter(q=>q.f==p.f);if(p.max>1&&fam.length)v+=new Set([...fam,p].map(q=>q.st)).size==p.max?40:15;
+if([...p.t].some(t=>x.team.filter(q=>q.t.includes(t)).length==2))v+=30;
+const has=t=>x.team.some(q=>q.t.includes(t));if(['R','W','G'].filter(has).length==2&&['R','W','G'].some(t=>!has(t)&&p.t.includes(t)))v+=25;return v}
+function botCap(){const me=G.P[1],you=G.P[0],p=G.p,n=me.team.length,left=G.pool.length-G.i,need=Math.max(0,4-n);if(n>=5||(n>=4&&score({team:[...me.team,p]}).s<=score(me).s))return 0;
+const v=base(p)+combo(me,p),rank=G.all.filter(q=>base(q)<v).length/G.all.length,must=need>0&&left<=need+1,block=you.team.length<5&&combo(you,p)>=25;
+const better=G.pool.slice(G.i+1).filter(q=>base(q)+combo(me,q)>v).length;
+if(need&&!must&&better>=need+1&&!(block&&me.cash>300))return 0;
+const spend=me.cash-25*Math.max(0,need-1);
+let c=need?spend/need*(.3+1.1*rank*rank):spend;
+if(block)c*=1.25;c*=.9+Math.random()*.2;
+if(must)c=Math.max(c,spend/need);else if(!p.leg&&need>1)c=Math.min(c,me.cash*.4);
+if(you.team.length>=5||you.cash<50)c=Math.min(c,50);
+return Math.floor(Math.min(c,spend)/25)*25}
+function bid(k,r){if(!can(k,r))return;if(G.guest)return send('b',r);G.bid+=r;G.lead=k;beep(700);reset();draw();check()}
+function skip(k){if(!can(k,0))return;if(G.guest)return send('s',0);G.skip.add(k);draw();check()}
+function check(){if(G.P.every((x,k)=>k===G.lead||!can(k,25)))sell()}
+function sell(){if(G.sold)return;stop();if(G.lead!==null){const x=G.P[G.lead];x.cash-=G.bid;x.team.push(G.p);G.sold=`Sold to ${x.name} for ${money(G.bid)}`;beep(1000)}else G.sold='Unsold';draw();later.push(setTimeout(next,1600))}
+function panel(k){const x=G.P[k],me=G.room?k==G.me:G.bot?k==0:k==1,bot=G.bot&&k==1;return`<div class="pl ${me?'two':''} ${!G.bot&&!G.room&&k==0?'turn':''}"><div class="head"><b>${G.bot||G.room?x.name:'Player '+(k+1)+' · '+x.name}${G.skip.has(k)?' · Skipped':''}</b><span>${money(x.cash)}</span></div><p>Won ${x.team.length}/5 slots</p>${G.room&&!me?'':`<div class="row">${[25,50,100].map(r=>`<button ${!bot&&can(k,r)?'':'disabled'} onclick="bid(${k},${r})">+${money(r)}</button>`).join('')}<button class="skip" ${!bot&&can(k,0)?'':'disabled'} onclick="skip(${k})">Skip</button></div>`}<b>My Pokémon<br>${x.team.map(q=>q.n).join(', ')||'No Pokémon yet'}</b></div>`}
+function draw(){const p=G.p,top=G.bot?1:0,others=G.P.map((x,k)=>k).filter(k=>k!==G.me);app.className='game';$((G.room?'<div class="pl">'+others.map(k=>{const x=G.P[k];return`<p><b>${x.name}</b> · ${money(x.cash)} · ${x.team.length}/5${G.skip.has(k)?' · Skipped':''}<br>${x.team.map(q=>q.n).join(', ')}</p>`}).join('')+'</div>':panel(top))+`<div class="mid">Pokémon ${G.i+1} / ${G.pool.length}<h2 style="color:${T[p.t[0]][1]}">${p.n}${p.leg?' ★':''}</h2><div>${[...p.t].map(c=>T[c][0]).join(' / ')} · ${p.leg?'Legendary':'Stage '+p.st+' of '+p.max}</div><div class="price">${G.lead===null?'Base 25 L':money(G.bid)}</div><div>${G.sold||(G.lead===null?'No bids yet':G.P[G.lead].name)} · <span id="t">${G.t}s</span></div><div class="bar"><i id="f" style="width:${G.t*10}%"></i></div></div>`+panel(G.room?G.me:1-top));if(RM&&RM.host)share('play')}
+function score(x){const L=x.team.map(p=>[p.n+' power',p.pw]);for(const p of x.team){if(p.st>1)L.push([p.n+' evolution',(p.st-1)*10]);if(p.leg)L.push([p.n+' legendary',30])}
+const c={};x.team.forEach(p=>[...p.t].forEach(t=>c[t]=(c[t]||0)+1));for(const t in c)if(c[t]>2)L.push(['3+ '+T[t][0],30]);
+for(const f of new Set(x.team.map(p=>p.f))){const m=x.team.filter(p=>p.f==f);if(m[0].max>1&&new Set(m.map(p=>p.st)).size==m[0].max)L.push([m[0].n+' full line',40])}
+if(c.R&&c.W&&c.G)L.push(['Fire + Water + Grass',25]);return{x,L,s:+(L.reduce((a,l)=>a+l[1],0)/(x.team.length||1)).toFixed(1),ok:x.team.length>=4}}
+function end(){stop();const R=G.P.map(score).sort((a,b)=>b.ok-a.ok||b.s-a.s),tie=R[1].ok==R[0].ok&&R[1].s==R[0].s;
+screen(`<h1>${tie?'It’s a tie!':R[0].x.name+' wins!'}</h1>`+R.map(r=>`<div class="box"><b>${r.x.name}: ${r.s}</b> <small>average = ${r.L.reduce((a,l)=>a+l[1],0)} points ÷ ${r.x.team.length} Pokémon</small> ${r.ok?'':'<small>(under 4 Pokémon)</small>'}${r.L.map(l=>`<div class="row" style="margin:2px"><span>${l[0]}</span><span style="text-align:right">+${l[1]}</span></div>`).join('')}</div>`).join('')+`<div class="row"><button class="on" onclick="again()" ${G.guest?'hidden':''}>Rematch</button><button onclick="menu()">Menu</button></div>`);beep(900);if(RM&&RM.host)share('end')}
+let RM=null,db,chain=Promise.resolve();
+function leave(){if(RM){RM.off.forEach(f=>f&&f());RM=null}}
+function write(path,data){chain=chain.then(()=>db.doc(path).set(data)).catch(()=>alertBox('Could not reach the room. Ask the owner to share this page with you as a contributor.'))}
+function alertBox(t){const e=document.getElementById('msg');if(e)e.textContent=t;else screen(`<button class="back" onclick="menu()">← Back</button><p class="sub">${t}</p>`)}
+function rooms(){history.pushState(1,'');screen(`<button class="back" onclick="menu()">← Back</button><h1>Room</h1><button class="big" onclick="roomForm(0)">Join Room</button><button class="big" onclick="roomForm(1)">Create Room</button>`)}
+function roomForm(host){const code=host?Math.random().toString(36).slice(2,7).toUpperCase():'';screen(`<button class="back" onclick="rooms()">← Back</button><h1>${host?'Create':'Join'} Room</h1><p class="sub">Room code</p>${host?`<div class="code">${code}</div><input id="c" type="hidden" value="${code}">`:'<input id="c" maxlength="5" placeholder="Room code">'}<p class="sub">Your name</p><input id="a" maxlength="14" placeholder="Your name"><button class="big" onclick="enter(${host})">${host?'Create':'Join'}</button><p class="sub" id="msg">${host?'Share this code with friends. Mode: '+mode:''}</p>`)}
+async function enter(host){const name=document.getElementById('a').value.trim()||'Player',code=document.getElementById('c').value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code))return alertBox('Enter the 5-letter room code.');
+alertBox('Connecting…');db=db||(window.claude&&await claude.use('db'));if(!db)return alertBox('Rooms need you to be signed in and to have access to this page.');
+const id=Math.random().toString(36).slice(2,10),fail=()=>alertBox('Connection lost. Go back and try again.');RM={host,code,id,n:0,off:[],ids:[id],names:[name],seen:{},playing:0};
+if(host){lobby();share('lobby');RM.off.push(db.collection('rooms/'+code+'/in').onSnapshot(q=>q.docs.forEach(d=>act(d.data())),fail))}
+else{RM.name=name;send('j',0);alertBox('Waiting for room '+code+'…');RM.off.push(db.doc('rooms/'+code).onSnapshot(d=>d.exists&&follow(d.data()),fail))}}
+function lobby(){screen(`<button class="back" onclick="menu()">← Back</button><h1>Room code</h1><div class="code">${RM.code}</div><p class="sub">Share this code. Keep this page open.</p>${RM.names.map(n=>`<div class="box">${esc(n)}</div>`).join('')}${RM.host?`<button class="big" ${RM.names.length<2?'disabled':''} onclick="begin()">Start auction</button>`:'<p class="sub">Waiting for the host to start</p>'}`)}
+function begin(){RM.playing=1;start(0,RM.names.map(esc))}
+function again(){RM&&RM.host?begin():start(G.bot,G.nm)}
+function share(s){const o={s,ids:RM.ids,names:RM.names};if(s!='lobby'){o.P=G.P.map(x=>({cash:x.cash,team:x.team.map(p=>ALL.indexOf(p))}))}if(s=='play')Object.assign(o,{i:G.i,len:G.pool.length,p:ALL.indexOf(G.p),bid:G.bid,lead:G.lead,skip:[...G.skip],sold:G.sold,t:G.t});write('rooms/'+RM.code,o)}
+function send(a,r){write('rooms/'+RM.code+'/in/'+RM.id,{id:RM.id,name:RM.name,n:++RM.n,a,r,lot:G?G.i:-1})}
+function act(m){if(RM.seen[m.id]>=m.n)return;RM.seen[m.id]=m.n;let k=RM.ids.indexOf(m.id);
+if(k<0){if(RM.playing||RM.ids.length>3)return;RM.ids.push(m.id);RM.names.push(String(m.name).slice(0,14));lobby();share('lobby');return}
+if(!G||m.lot!==G.i)return;if(m.a=='b'&&[25,50,100].includes(m.r))bid(k,m.r);if(m.a=='s')skip(k)}
+function follow(d){const me=d.ids.indexOf(RM.id);RM.names=d.names.map(String);if(me<0){if(d.s!='lobby')alertBox('That room has already started or is full.');return}
+if(d.s=='lobby')return lobby();stop();G={guest:1,room:1,me,P:d.P.map((x,k)=>({name:esc(RM.names[k]),cash:+x.cash,team:x.team.map(i=>ALL[i])}))};if(d.s=='end')return end();
+Object.assign(G,{i:+d.i,pool:{length:+d.len},p:ALL[d.p],bid:+d.bid,lead:d.lead===null?null:+d.lead,skip:new Set(d.skip),sold:esc(String(d.sold)),t:+d.t});draw();
+if(!G.sold)tick=setInterval(()=>{if(G.t>0)G.t--;const e=document.getElementById('t'),f=document.getElementById('f');if(e)e.textContent=G.t+'s';if(f)f.style.width=G.t*10+'%'},1000)}
+onpopstate=menu;menu();
+</script></body></html>
